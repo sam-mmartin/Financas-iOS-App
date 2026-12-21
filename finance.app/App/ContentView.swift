@@ -70,22 +70,14 @@ struct ContentView: View {
                                correnteAgora: agora)
             mesCorrente = agora
             
-            // Só na primeira ativação e na virada do mês: formulário e importação
-            // já geram por conta própria. Se a geração falhar, o erro vai para o log
-            // e o mês não é marcado como gerado (`geracao.registrar` não roda), então
-            // a próxima ativação tenta de novo.
-            if geracao.precisaGerar(em: agora) {
-                do {
-                    _ = try GeracaoRecorrente.gerarPendentes(em: context)
-                    geracao.registrar(agora)
-                } catch {
-                    Logger.recorrencias.error("Geração ao abrir o app falhou: \(error, privacy: .public)")
-                }
-            }
-            
             Sincronizador.compartilhado.agendar(contexto: context)
-            // Depois da geração: os lançamentos do mês novo já vão juntos.
-            PainelDaSincronizacao.doApp.agendar(context, espera: .zero)
+            
+            Task {
+                // Antes de gerar: o Mac pode já ter gerado o mês, e você pode ter
+                // excluído lá um desses lançamentos. Gerar primeiro o traria de volta.
+                await PainelDaSincronizacao.doApp.automatica(context)
+                gerarRecorrentes(em: agora)
+            }
         }
         .aoGravarOBanco {
             Sincronizador.compartilhado.agendar(contexto: context)
@@ -110,6 +102,23 @@ struct ContentView: View {
         }
         .sheet(item: $arquivoRecebido) { arquivo in
             ImportarViagemView(url: arquivo.url, apagarArquivo: true)
+        }
+    }
+    
+    /// Só na primeira ativação e na virada do mês: formulário e importação já geram
+    /// por conta própria. Se a geração falhar, o erro vai para o log e o mês não é
+    /// marcado como gerado (`geracao.registrar` não roda), então a próxima ativação
+    /// tenta de novo.
+    private func gerarRecorrentes(em mes: Mes) {
+        guard geracao.precisaGerar(em: mes) else {
+            return
+        }
+        
+        do {
+            _ = try GeracaoRecorrente.gerarPendentes(em: context)
+            geracao.registrar(mes)
+        } catch {
+            Logger.recorrencias.error("Geração ao abrir o app falhou: \(error, privacy: .public)")
         }
     }
 }

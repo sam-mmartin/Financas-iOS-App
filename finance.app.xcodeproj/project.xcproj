@@ -23,6 +23,7 @@
       "kind": "folder",
       "path": "finance.app",
       "target-membership": [
+        "FinancasMac",
         "finance.app",
       ],
       "membership-exceptions": [
@@ -88,6 +89,11 @@
             "Persistence/Resumo/SaldoDoMes+Leitura.swift",
             "Persistence/Transferencias/Transferencia+Saldo.swift",
           ],
+        }, {
+          "target": "FinancasMac",
+          "exclusions": [
+            "Assets.xcassets",
+          ],
         },
       ],
     },
@@ -101,6 +107,20 @@
       "membership-exceptions": [
         {
           "target": "SaldoWidgetExtension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
+      "kind": "folder",
+      "path": "FinancasMac",
+      "target-membership": [
+        "FinancasMac",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "FinancasMac",
           "exclusions": [
             "Info.plist",
           ],
@@ -122,6 +142,7 @@
         { "path": "<PRODUCTS>/finance.app.app", "id": "227D2A4530956BED00433B4F", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/finance.appTests.xctest", "id": "2257AD543098ECD9009FEA72", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/SaldoWidgetExtension.appex", "id": "2292253A309F7D15003BE85C", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "finance.app/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/FinancasMac.app", "id": "229E904930D9987600498655", "type": "wrapper.application", "index": false },
       ],
     },
   ],
@@ -282,6 +303,65 @@
         "TARGETED_DEVICE_FAMILY": "1,2",
         "VALIDATE_PRODUCT[config=Release]": "YES",
       },
+    }, {
+      "name": "FinancasMac",
+      "id": "229E904830D9987600498655",
+      "product": "Products/FinancasMac.app",
+      "product-type": "application",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "ContratoViagemFinancas",
+          "product-name": "ContratoViagemFinancas",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_STYLE": "Automatic",
+        "COMBINE_HIDPI_IMAGES": "YES",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "Z4QYGAVF9H",
+        "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "ENABLE_INCOMING_NETWORK_CONNECTIONS": "NO",
+        "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
+        "ENABLE_PREVIEWS": "YES",
+        "ENABLE_RESOURCE_ACCESS_AUDIO_INPUT": "NO",
+        "ENABLE_RESOURCE_ACCESS_BLUETOOTH": "NO",
+        "ENABLE_RESOURCE_ACCESS_CALENDARS": "NO",
+        "ENABLE_RESOURCE_ACCESS_CAMERA": "NO",
+        "ENABLE_RESOURCE_ACCESS_CONTACTS": "NO",
+        "ENABLE_RESOURCE_ACCESS_LOCATION": "NO",
+        "ENABLE_RESOURCE_ACCESS_PRINTING": "NO",
+        "ENABLE_RESOURCE_ACCESS_USB": "NO",
+        "ENABLE_USER_SELECTED_FILES": "readwrite",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "FinancasMac/Info.plist",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive": "NO",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+        ],
+        "MACOSX_DEPLOYMENT_TARGET": "27.3",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.sam.FinancasMac",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SDKROOT": "macosx",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+      },
     },
   ],
   "build-settings": {
@@ -349,5 +429,5 @@
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
   },
   "last-upgrade": "27.3",
-  "last-swift-update": "27.2",
+  "last-swift-update": "27.3",
 }

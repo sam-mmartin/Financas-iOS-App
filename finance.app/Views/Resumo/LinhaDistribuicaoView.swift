@@ -9,6 +9,13 @@ import SwiftUI
 struct LinhaDistribuicaoView<Opcao: OpcaoExibivel & Hashable & CaseIterable>: View {
     let item: Distribuicao<Opcao>.Item
     
+    /// Um valor pequeno viraria "0%", como se não houvesse nada.
+    private var porcentagem: String {
+        item.fracao < 0.01
+        ? "< 1%"
+        : item.fracao.formatted(.percent.precision(.fractionLength(0)))
+    }
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             LabeledContent {
@@ -19,7 +26,7 @@ struct LinhaDistribuicaoView<Opcao: OpcaoExibivel & Hashable & CaseIterable>: Vi
             
             HStack {
                 ProgressView(value: item.fracao)
-                Text(item.fracao, format: .percent.precision(.fractionLength(0)))
+                Text(porcentagem)
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

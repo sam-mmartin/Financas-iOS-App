@@ -70,7 +70,8 @@ struct TransferenciaFormView: View {
             }
             .formularioEdicao(transferencia == nil ? "Nova transferência" : "Editar transferência",
                               podeSalvar: rascunho.podeSalvar(),
-                              salvar: salvar)
+                              salvar: salvar,
+                              altura: 440)
             .onAppear {
                 rascunho.acharContas(contas)
             }

@@ -26,7 +26,7 @@ struct ErroBancoView: View {
                     Label("O app não conseguiu abrir os dados salvos. Nada foi apagado.",
                           systemImage: "exclamationmark.triangle")
                 } footer: {
-                    Text("Tente de novo primeiro. Se não resolver, exporte os arquivos do banco antes de apagar: eles servem para investigar o problema. Quem traz os dados de volta é o seu último backup, importado em Ajustes › Dados depois de recomeçar.")
+                    Text("Tente de novo primeiro. Se não resolver, exporte os arquivos do banco antes de apagar: eles servem para investigar o problema. Quem traz os dados de volta é o seu último backup, importado na tela Dados depois de recomeçar.")
                 }
                 Section {
                     Button("Tentar de novo", systemImage: "arrow.clockwise", action: tentarDeNovo)

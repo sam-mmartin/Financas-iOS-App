@@ -14,7 +14,7 @@ struct MapaDespesasView: View {
     var body: some View {
         MapaDoMes(mes: mes)
             .id(mes)
-            .navigationTitle("Mapa de despesas")
+            .navigationTitle("Mapa das despesas")
             .seletorDeMes($mes)
     }
 }

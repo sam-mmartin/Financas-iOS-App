@@ -73,7 +73,8 @@ struct ReceitaFormView: View {
             }
             .formularioEdicao(receita == nil ? "Nova receita" : "Editar receita",
                               podeSalvar: rascunho.podeSalvar,
-                              salvar: salvar)
+                              salvar: salvar,
+                              altura: 460)
         }
     }
     

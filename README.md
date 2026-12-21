@@ -134,7 +134,7 @@ sequenceDiagram
 - **Local da despesa:** opcional. Vem do GPS, que só aceita posição com erro de até 100 m dentro de 15 s, ou é escolhido no mapa.
 - **Mapa das despesas** (Ajustes): mostra todas as despesas com local, de qualquer mês, com o ícone da categoria. Tocar num pin mostra a descrição e o valor.
 - **Siri, "Adicionar despesa":** arredonda o valor para centavos, usa hoje como data padrão e grava o lembrete padrão, que só avisa enquanto a despesa estiver a pagar.
-- **Banco danificado:** o app mostra uma tela de erro, com as opções de tentar de novo (para falhas passageiras), exportar os arquivos do banco (para investigar) e apagar e recomeçar. Os dados voltam importando o último backup em Ajustes › Dados, depois de recomeçar.
+- **Banco danificado:** o app mostra uma tela de erro, com as opções de tentar de novo (para falhas passageiras), exportar os arquivos do banco (para investigar) e apagar e recomeçar. Os dados voltam importando o último backup na tela Dados, depois de recomeçar.
 
 
 ## Enviar despesas para o Finanças

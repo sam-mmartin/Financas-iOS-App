@@ -35,11 +35,11 @@ struct TransferenciasListView: View {
                 if contas.count < 2 {
                     ContentUnavailableView("Cadastre duas contas",
                                            systemImage: "building.columns",
-                                           description: Text("Para transferir, cadastre pelo menos duas contas em Ajustes › Contas."))
+                                           description: Text("Para transferir, cadastre pelo menos duas contas na tela Contas."))
                 } else {
                     ContentUnavailableView("Nenhuma transferência",
                                            systemImage: "arrow.left.arrow.right",
-                                           description: Text("Toque em + para registrar dinheiro que passou de uma conta para outra."))
+                                           description: Text("\(Palavra.toque) em + para registrar dinheiro que passou de uma conta para outra."))
                 }
             }
         }
@@ -65,6 +65,18 @@ struct TransferenciasListView: View {
                                  destino: nomes.destino)
         }
         .foregroundStyle(.primary)
+        .linhaClicavel()
+        .menuDaLinha {
+            Button("Editar...", systemImage: "pencil") {
+                emEdicao = transferencia
+            }
+            
+            Divider()
+            
+            Button("Excluir", systemImage: "trash", role: .destructive) {
+                excluir(transferencia)
+            }
+        }
         .swipeActions(edge: .trailing) {
             Button("Excluir", systemImage: "trash", role: .destructive) {
                 excluir(transferencia)

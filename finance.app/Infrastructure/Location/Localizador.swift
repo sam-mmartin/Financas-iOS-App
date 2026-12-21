@@ -14,6 +14,7 @@ enum ErroLocalizacao: Error {
 
 @MainActor
 enum Localizador {
+    #if os(iOS)
     static func localAtual(limite: Duration = .seconds(15)) async throws -> Local {
         let (decisao, avisarDecisao) = AsyncStream.makeStream(of: Void.self)
         
@@ -44,6 +45,13 @@ enum Localizador {
         
         return local
     }
+    #else
+    /// O Mac não tem a sessão de localização usada aqui, e quase nunca é nele que a
+    /// despesa acontece: lá, o local é escolhido no mapa.
+    static func localAtual() async throws -> Local {
+        throw ErroLocalizacao.indisponivel
+    }
+    #endif
     
     static func nome(latitude: Double, longitude: Double, limite: Duration = .seconds(3)) async -> String? {
         let posicao = CLLocation(latitude: latitude,
@@ -72,6 +80,7 @@ enum Localizador {
         return item.name ?? item.address?.shortAddress
     }
     
+    #if os(iOS)
     private static func primeiraPosicao(aoDecidirPermissao: @escaping @Sendable () -> Void) async throws -> Local {
         let sessao = CLServiceSession(authorization: .whenInUse)
         
@@ -99,4 +108,5 @@ enum Localizador {
         
         throw ErroLocalizacao.indisponivel
     }
+    #endif
 }

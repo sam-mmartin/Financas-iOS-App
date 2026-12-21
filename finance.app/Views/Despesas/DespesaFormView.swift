@@ -88,7 +88,8 @@ struct DespesaFormView: View {
             }
             .formularioEdicao(despesa == nil ? "Nova despesa" : "Editar despesa",
                               podeSalvar: rascunho.podeSalvar,
-                              salvar: salvar)
+                              salvar: salvar,
+                              altura: 560)
             .sheet(isPresented: $escolhendoNoMapa) {
                 SeletorLocalView(inicial: rascunho.local) { escolhido in
                     rascunho.local = escolhido
@@ -185,7 +186,9 @@ struct DespesaFormView: View {
                         .buttonStyle(.borderless)
                 }
             } else {
+#if os(iOS)
                 Button("Usar local atual", systemImage: "location", action: buscarLocal)
+#endif
                 Button("Escolher no mapa",
                        systemImage: "map") {
                     escolhendoNoMapa = true
@@ -229,7 +232,7 @@ struct DespesaFormView: View {
                 context.salvarAgora()
             }
         }
-
+        
         dismiss()
     }
     

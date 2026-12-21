@@ -350,4 +350,107 @@ final class NuvemDeTeste: ArquivoNaNuvem {
         
         #expect(!desfazer.canUndo)
     }
+    
+    // MARK: - Recorrências e cópias
+    
+    /// O Mac gerou o mês, e a pessoa excluiu lá o lançamento: ele não pode voltar
+    /// quando o iPhone abrir. Por isso os dois sincronizam antes de gerar.
+    @Test func lancamentoExcluidoNoMacNaoVolta() async throws {
+        let calendario = calendarioSaoPaulo()
+        let janeiro = dia(2027, 1, 2)
+        iphone.contexto.insert(Recorrencia(descricao: "Aluguel", valor: 990, formaPagamento: .pix,
+                                           diaDoMes: 5, inicio: dia(2026, 12, 5)))
+        try GeracaoRecorrente.gerarPendentes(em: iphone.contexto, hoje: dia(2026, 12, 21), calendario: calendario)
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        try GeracaoRecorrente.gerarPendentes(em: mac.contexto, hoje: janeiro, calendario: calendario)
+        #expect(try mac.despesas().count == 2)
+        mac.contexto.delete(try #require(try mac.despesas().first { $0.data > janeiro }))
+        try mac.contexto.save()
+        try await mac.sincronizar()
+        
+        try await iphone.sincronizar()
+        try GeracaoRecorrente.gerarPendentes(em: iphone.contexto, hoje: janeiro, calendario: calendario)
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        #expect(try iphone.despesas().count == 1)
+        #expect(try mac.despesas().count == 1)
+    }
+    
+    @Test func restaurarUmaCopiaChegaAoOutroAparelho() async throws {
+        try iphone.lancar("Mercado")
+        try iphone.lancar("Aluguel")
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        // Exclusão por engano no Mac, que chega ao iPhone.
+        try mac.excluir("Mercado")
+        try await mac.sincronizar()
+        try await iphone.sincronizar()
+        #expect(try iphone.descricoes() == ["Aluguel"])
+        
+        let copia = try #require(iphone.sincronizacao.copiasGuardadas().first)
+        let mudou = try await iphone.sincronizacao.restaurar(copia, em: iphone.contexto)
+        #expect(mudou == "1 novo")
+        
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        #expect(try iphone.descricoes() == ["Aluguel", "Mercado"])
+        #expect(try mac.descricoes() == ["Aluguel", "Mercado"])
+    }
+    
+    /// O primeiro recebimento de um aparelho novo não tem o que guardar.
+    @Test func bancoVazioNaoViraCopia() async throws {
+        try iphone.lancar("Mercado")
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        #expect(mac.sincronizacao.copiasGuardadas().isEmpty)
+    }
+    
+    /// Uma cópia de antes da virada do mês não pode levar embora o aluguel do mês novo.
+    @Test func restaurarCopiaAntigaMantemOsRecorrentesDoMes() async throws {
+        let calendario = calendarioSaoPaulo()
+        let janeiro = dia(2027, 1, 2)
+        iphone.contexto.insert(Recorrencia(descricao: "Aluguel", valor: 990, formaPagamento: .pix,
+                                           diaDoMes: 5, inicio: dia(2026, 12, 5)))
+        try GeracaoRecorrente.gerarPendentes(em: iphone.contexto, hoje: dia(2026, 12, 21), calendario: calendario)
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        // O Mac gera janeiro, e o iPhone guarda uma cópia antes de receber.
+        try GeracaoRecorrente.gerarPendentes(em: mac.contexto, hoje: janeiro, calendario: calendario)
+        try await mac.sincronizar()
+        try await iphone.sincronizar()
+        
+        let copia = try #require(iphone.sincronizacao.copiasGuardadas().first)
+        _ = try await iphone.sincronizacao.restaurar(copia, em: iphone.contexto,
+                                                     hoje: janeiro, calendario: calendario)
+        try await iphone.sincronizar()
+        try await mac.sincronizar()
+        
+        #expect(try iphone.descricoes() == ["Aluguel", "Aluguel"])
+        #expect(try mac.descricoes() == ["Aluguel", "Aluguel"])
+    }
+    
+    @Test func naoRestauraComFormularioAberto() async throws {
+        let copias = CopiasDeSeguranca(pasta: pasta.appending(path: "ocupado"))
+        try copias.guardar(Backup(de: iphone.contexto))
+        try iphone.lancar("Mercado")
+        
+        let ocupada = SincronizacaoDaNuvem(arquivo: nuvem,
+                                           cofre: CofreDeTeste(),
+                                           base: BaseDaSincronizacao(pasta: pasta.appending(path: "ocupado")),
+                                           copias: copias,
+                                           podeGravar: { false })
+        let copia = try #require(ocupada.copiasGuardadas().first)
+        let contexto = iphone.contexto
+        
+        await #expect(throws: SincronizacaoDaNuvem.Erro.formularioAberto) {
+            _ = try await ocupada.restaurar(copia, em: contexto)
+        }
+        #expect(try iphone.descricoes() == ["Mercado"])
+    }
 }

@@ -10,6 +10,7 @@ private struct ModificadorFormularioEdicao: ViewModifier {
     let titulo: String
     let podeSalvar: Bool
     let salvar: () -> Void
+    let altura: CGFloat
     
     @Environment(\.dismiss) private var dismiss
     
@@ -27,13 +28,20 @@ private struct ModificadorFormularioEdicao: ViewModifier {
                 }
             }
             .impedeSincronizar()
+            .estiloDeFormulario()
+            .tamanhoDaFolha(altura: altura)
     }
 }
 
 extension View {
-    func formularioEdicao(_ titulo: String, podeSalvar: Bool, salvar: @escaping () -> Void) -> some View {
+    /// - Parameter altura: a da folha no Mac. No iPhone, não tem efeito.
+    func formularioEdicao(_ titulo: String,
+                          podeSalvar: Bool,
+                          salvar: @escaping () -> Void,
+                          altura: CGFloat = 560) -> some View {
         modifier(ModificadorFormularioEdicao(titulo: titulo,
                                              podeSalvar: podeSalvar,
-                                             salvar: salvar))
+                                             salvar: salvar,
+                                             altura: altura))
     }
 }

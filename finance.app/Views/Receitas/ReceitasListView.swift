@@ -42,7 +42,7 @@ struct ReceitasListView: View {
                 } else {
                     ContentUnavailableView("Nenhuma receita",
                                            systemImage: "tray",
-                                           description: Text("Toque em + para registrar."))
+                                           description: Text("\(Palavra.toque) em + para registrar."))
                 }
             }
         }
@@ -64,12 +64,26 @@ struct ReceitasListView: View {
             ReceitaRowView(receita: receita)
         }
         .foregroundStyle(.primary)
+        .linhaClicavel()
+        .menuDaLinha {
+            Button("Editar...", systemImage: "pencil") {
+                receitaEmEdicao = receita
+            }
+            
+            Button(receita.recebida ? "Marcar como a receber" : "Marcar como recebida",
+                   systemImage: receita.recebida ? "arrow.uturn.backward" : "checkmark") {
+                alternarRecebimento(receita)
+            }
+            
+            Divider()
+            
+            Button("Excluir", systemImage: "trash", role: .destructive) {
+                excluir(receita)
+            }
+        }
         .swipeActions(edge: .leading) {
             Button {
-                withAnimation {
-                    receita.alternarRecebimento()
-                }
-                context.salvarAgora()
+                alternarRecebimento(receita)
             } label: {
                 Label(receita.recebida ? "A receber" : "Recebida",
                       systemImage: receita.recebida ? "arrow.uturn.backward" : "checkmark")
@@ -81,6 +95,14 @@ struct ReceitasListView: View {
                 excluir(receita)
             }
         }
+    }
+    
+    private func alternarRecebimento(_ receita: Receita) {
+        withAnimation {
+            receita.alternarRecebimento()
+        }
+        
+        context.salvarAgora()
     }
     
     private func excluir(_ receita: Receita) {

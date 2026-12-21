@@ -56,6 +56,7 @@ struct CategoriaFormView: View {
                         }
                     }
                     .foregroundStyle(.primary)
+                    .linhaClicavel()
                 }
                 
                 if categoria != nil {
@@ -70,7 +71,8 @@ struct CategoriaFormView: View {
             }
             .formularioEdicao(categoria == nil ? "Nova categoria" : "Editar categoria",
                               podeSalvar: rascunho.podeSalvar(existentes: existentes),
-                              salvar: salvar)
+                              salvar: salvar,
+                              altura: 240)
             .sheet(isPresented: $escolhendoIcone) {
                 SeletorIconeView(selecionado: $rascunho.icone)
             }

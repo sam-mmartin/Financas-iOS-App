@@ -4,6 +4,11 @@
 <dict>
 	<key>SchemeUserState</key>
 	<dict>
+		<key>FinancasMac.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
+		</dict>
 		<key>SaldoWidgetExtension.xcscheme_^#shared#^_</key>
 		<dict>
 			<key>orderHint</key>
@@ -28,6 +33,11 @@
 			<true/>
 		</dict>
 		<key>22922539309F7D15003BE85C</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>229E904830D9987600498655</key>
 		<dict>
 			<key>primary</key>
 			<true/>

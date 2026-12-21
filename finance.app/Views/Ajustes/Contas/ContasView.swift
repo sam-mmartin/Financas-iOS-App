@@ -19,7 +19,7 @@ struct ContasView: View {
     @State private var recalculo = RecalculoSobDemanda()
     
     var body: some View {
-        List {
+        ListaAgrupada {
             Section {
                 ForEach(contas) { conta in
                     Button {
@@ -28,6 +28,16 @@ struct ContasView: View {
                         ContaRowView(conta: conta, saldo: saldos[conta.id])
                     }
                     .foregroundStyle(.primary)
+                    .linhaClicavel()
+                    .menuDaLinha {
+                        Button("Editar...", systemImage: "pencil") {
+                            emEdicao = conta
+                        }
+                        
+                        Button("Ajustar saldo...", systemImage: "slider.horizontal.3") {
+                            ajustando = conta
+                        }
+                    }
                     .swipeActions(edge: .leading) {
                         Button("Ajustar saldo", systemImage: "slider.horizontal.3") {
                             ajustando = conta

@@ -161,6 +161,18 @@ import Testing
         #expect(arquivo.envios == 1)
     }
     
+    @Test func concluirNaoEsperaOPrazo() async throws {
+        try await painel.criarCodigo()
+        try lancar("Mercado")
+        painel.agendar(contexto, espera: .seconds(60))
+        #expect(painel.temPendencia)
+        
+        await painel.concluir(contexto)
+        
+        #expect(arquivo.envios == 1)
+        #expect(!painel.temPendencia)
+    }
+    
     @Test func semCodigoNaoFazNada() async throws {
         try lancar("Mercado")
         painel.agendar(contexto, espera: .zero)

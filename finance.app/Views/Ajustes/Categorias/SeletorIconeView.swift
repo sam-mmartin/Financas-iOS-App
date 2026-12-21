@@ -52,6 +52,7 @@ struct SeletorIconeView: View {
             .searchable(text: $busca,
                         prompt: "Buscar (ex.: casa, remédio, gasolina)")
             .navigationTitle("Ícone")
+            .tamanhoDaFolha()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -8,12 +8,19 @@ import Foundation
 import SwiftData
 
 /// As cópias feitas antes de cada sincronização que muda o banco. São backups comuns:
-/// se algo der errado, a mais recente pode ser importada em Ajustes › Dados.
+/// se algo der errado, uma delas pode ser restaurada na tela Sincronização.
 nonisolated struct CopiasDeSeguranca: Sendable {
+    nonisolated struct Copia: Identifiable, Equatable, Sendable {
+        let arquivo: URL
+        let data: Date
+        
+        var id: URL { arquivo }
+    }
+    
     private static let prefixo = "antes-de-sincronizar-"
     
     let pasta: URL
-    var quantas = 5
+    var quantas = 20
     
     @discardableResult
     func guardar(_ copia: Backup, agora: Date = .now, fuso: TimeZone = .current) throws -> URL {
@@ -39,6 +46,15 @@ nonisolated struct CopiasDeSeguranca: Sendable {
         return arquivos
             .filter { $0.lastPathComponent.hasPrefix(Self.prefixo) }
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+    
+    /// As mesmas, com a data de cada uma.
+    func comData() -> [Copia] {
+        listar().map { arquivo in
+            let data = try? arquivo.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            
+            return Copia(arquivo: arquivo, data: data ?? .distantPast)
+        }
     }
     
     /// "2026-12-21-124105": sem dois-pontos, que o Finder mostra como barra.

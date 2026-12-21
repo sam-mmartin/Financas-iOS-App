@@ -22,6 +22,7 @@ struct RecorrenciasView: View {
                     RecorrenciaRowView(recorrencia: recorrencia)
                 }
                 .foregroundStyle(.primary)
+                .linhaClicavel()
             }
         }
         .overlay {

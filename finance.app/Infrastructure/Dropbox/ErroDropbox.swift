@@ -17,9 +17,9 @@ nonisolated extension ErroDropbox: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .semLogin:
-            "Conecte o Dropbox em Ajustes › Sincronização."
+            "Conecte o Dropbox na tela Sincronização."
         case .loginExpirou:
-            "O acesso ao Dropbox não vale mais. Conecte de novo em Ajustes › Sincronização."
+            "O acesso ao Dropbox não vale mais. Conecte de novo na tela Sincronização."
         case .negado:
             "O acesso ao Dropbox não foi permitido."
         case .semPermissao:

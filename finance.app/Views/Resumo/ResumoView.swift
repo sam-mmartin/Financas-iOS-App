@@ -59,7 +59,7 @@ struct ResumoView: View {
             if resumo.periodoVazio && contas.isEmpty {
                 ContentUnavailableView("Nada para resumir",
                                        systemImage: "chart.pie",
-                                       description: Text("Cadastre despesas ou receitas para ver o resumo. Para trazer dados de um backup, vá em Ajustes › Dados."))
+                                       description: Text("Cadastre despesas ou receitas para ver o resumo. Para trazer dados de um backup, vá na tela Dados."))
             } else {
                 lista(resumo,
                       saldo: saldo,
@@ -110,7 +110,7 @@ struct ResumoView: View {
                                               despesas: despesas)
         let temContas = resumoContas?.temContas == true
         
-        List {
+        ListaAgrupada {
             if !resumo.mesVazio || temContas {
                 Section {
                     linhaSaldo("Saldo previsto", saldo.previsto)
@@ -161,7 +161,7 @@ struct ResumoView: View {
             } header: {
                 Text("Últimos 6 meses")
             } footer: {
-                Text("Em reais, pelos totais previstos. Toque no gráfico para ver os valores de um mês.")
+                Text("Em reais, pelos totais previstos. \(Palavra.toque) no gráfico para ver os valores de um mês.")
             }
             
             if !resumo.mesVazio {

@@ -20,8 +20,8 @@ nonisolated extension Backup {
         copia.versao = Backup.versaoAtual
         copia.geradaEm = geradaEm.semFracao
         
-        copia.categorias.sort { $0.id.uuidString < $1.id.uuidString }
-        copia.contas.sort { $0.id.uuidString < $1.id.uuidString }
+        copia.categorias.sort { $0.id.vemAntes(de: $1.id) }
+        copia.contas.sort { $0.id.vemAntes(de: $1.id) }
         
         copia.recorrencias = recorrencias.map {
             var item = $0
@@ -30,7 +30,7 @@ nonisolated extension Backup {
             item.ultimoMesGerado = item.ultimoMesGerado?.semFracao
             return item
         }
-        .sorted { $0.id.uuidString < $1.id.uuidString }
+        .sorted { $0.id.vemAntes(de: $1.id) }
         
         copia.despesas = despesas.map {
             var item = $0
@@ -39,7 +39,7 @@ nonisolated extension Backup {
             item.lembrete = item.lembrete?.semFracao
             return item
         }
-        .sorted { $0.id.uuidString < $1.id.uuidString }
+        .sorted { $0.id.vemAntes(de: $1.id) }
         
         copia.receitas = receitas.map {
             var item = $0
@@ -47,14 +47,14 @@ nonisolated extension Backup {
             item.dataRecebimento = item.dataRecebimento?.semFracao
             return item
         }
-        .sorted { $0.id.uuidString < $1.id.uuidString }
+        .sorted { $0.id.vemAntes(de: $1.id) }
         
         copia.transferencias = transferencias.map {
             var item = $0
             item.data = item.data.semFracao
             return item
         }
-        .sorted { $0.id.uuidString < $1.id.uuidString }
+        .sorted { $0.id.vemAntes(de: $1.id) }
         
         return copia
     }
@@ -66,6 +66,18 @@ nonisolated extension Backup {
         a.geradaEm = b.geradaEm
         
         return a == b
+    }
+}
+
+private nonisolated extension UUID {
+    /// A mesma ordem do texto do id, sem montar o texto: com milhares de lançamentos,
+    /// os textos eram quase todo o custo da sincronização.
+    func vemAntes(de outro: UUID) -> Bool {
+        withUnsafeBytes(of: uuid) { daqui in
+            withUnsafeBytes(of: outro.uuid) { deLa in
+                daqui.lexicographicallyPrecedes(deLa)
+            }
+        }
     }
 }
 

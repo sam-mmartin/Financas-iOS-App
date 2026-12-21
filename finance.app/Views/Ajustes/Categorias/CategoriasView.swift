@@ -23,6 +23,7 @@ struct CategoriasView: View {
                     CategoriaRowView(categoria: categoria)
                 }
                 .foregroundStyle(.primary)
+                .linhaClicavel()
             }
         }
         .overlay {

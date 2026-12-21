@@ -47,7 +47,7 @@ struct DespesasListView: View {
                     ContentUnavailableView(
                         "Nenhuma despesa",
                         systemImage: "tray",
-                        description: Text("Toque em + para registrar.")
+                        description: Text("\(Palavra.toque) em + para registrar.")
                     )
                 }
             }
@@ -70,12 +70,26 @@ struct DespesasListView: View {
             DespesaRowView(despesa: despesa)
         }
         .foregroundStyle(.primary)
+        .linhaClicavel()
+        .menuDaLinha {
+            Button("Editar...", systemImage: "pencil") {
+                despesaEmEdicao = despesa
+            }
+            
+            Button(despesa.paga ? "Marcar como a pagar" : "Marcar como paga",
+                   systemImage: despesa.paga ? "arrow.uturn.backward" : "checkmark") {
+                alternarPagamento(despesa)
+            }
+            
+            Divider()
+            
+            Button("Excluir", systemImage: "trash", role: .destructive) {
+                excluir(despesa)
+            }
+        }
         .swipeActions(edge: .leading) {
             Button {
-                withAnimation {
-                    despesa.alternarPagamento()
-                }
-                context.salvarAgora()
+                alternarPagamento(despesa)
             } label: {
                 Label(despesa.paga ? "A pagar" : "Paga",
                       systemImage: despesa.paga ? "arrow.uturn.backward" : "checkmark")
@@ -89,6 +103,14 @@ struct DespesasListView: View {
                 excluir(despesa)
             }
         }
+    }
+    
+    private func alternarPagamento(_ despesa: Despesa) {
+        withAnimation {
+            despesa.alternarPagamento()
+        }
+        
+        context.salvarAgora()
     }
     
     private func excluir(_ despesa: Despesa) {

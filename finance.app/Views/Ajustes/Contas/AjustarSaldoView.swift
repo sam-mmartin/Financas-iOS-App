@@ -67,6 +67,8 @@ struct AjustarSaldoView: View {
             }
             .navigationTitle("Ajustar saldo")
             .impedeSincronizar()
+            .estiloDeFormulario()
+            .tamanhoDaFolha(largura: 460, altura: 340)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

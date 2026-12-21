@@ -59,7 +59,7 @@ struct DadosView: View {
     var body: some View {
         let hoje = CSV.data(.now, fuso: .current)
         
-        List {
+        ListaAgrupada {
             if let problemaBackup {
                 Section {
                     Label(problemaBackup, systemImage: "exclamationmark.triangle")
@@ -126,6 +126,7 @@ struct DadosView: View {
                 Text("A importação só funciona sem lançamentos, recorrências nem transferências, para não duplicar nada. Contas e categorias podem existir: são reaproveitadas pelo nome.")
             }
             
+#if os(iOS)
             Section {
                 Button("Importar despesas de viagem...",
                        systemImage: "suitcase") {
@@ -138,6 +139,7 @@ struct DadosView: View {
             } footer: {
                 Text("Arquivos enviados pelo Travel Manager. Funciona com o app em uso: despesas já importadas não são duplicadas.")
             }
+#endif
         }
         .navigationTitle("Dados")
         .onAppear {

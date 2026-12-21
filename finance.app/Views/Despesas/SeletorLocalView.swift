@@ -68,8 +68,8 @@ struct SeletorLocalView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Text(escolhido == nil
-                     ? "Toque no mapa para marcar onde a despesa aconteceu."
-                     : "Toque em outro ponto para mudar.")
+                     ? "\(Palavra.toque) no mapa para marcar onde a despesa aconteceu."
+                     : "\(Palavra.toque) em outro ponto para mudar.")
                 .font(.footnote)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -77,6 +77,7 @@ struct SeletorLocalView: View {
                 .padding(.bottom, 8)
             }
             .navigationTitle("Escolher local")
+            .tamanhoDaFolha(largura: 680, altura: 520)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

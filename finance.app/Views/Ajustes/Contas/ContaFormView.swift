@@ -81,7 +81,8 @@ struct ContaFormView: View {
             }
             .formularioEdicao(conta == nil ? "Nova conta" : "Editar conta",
                               podeSalvar: rascunho.podeSalvar(existentes: existentes),
-                              salvar: salvar)
+                              salvar: salvar,
+                              altura: 420)
             .sheet(isPresented: $ajustando) {
                 if let conta {
                     AjustarSaldoView(conta: conta)

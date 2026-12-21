@@ -26,7 +26,7 @@ struct SincronizacaoView: View {
     }
     
     var body: some View {
-        List {
+        ListaAgrupada {
             if painel.conectada == true {
                 if painel.codigo != nil {
                     secaoSincronizar
@@ -80,6 +80,7 @@ struct SincronizacaoView: View {
                 }
             }
             .disabled(ocupada)
+            .linhaClicavel()
             
             LabeledContent("Última sincronização") {
                 if let ultima = painel.ultima {
@@ -96,6 +97,13 @@ struct SincronizacaoView: View {
             if let problema = painel.erro {
                 Label(problema, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
+            }
+            
+            
+            NavigationLink {
+                CopiasView()
+            } label: {
+                Label("Cópias de segurança", systemImage: "clock.arrow.circlepath")
             }
         } footer: {
             Text("O app também sincroniza sozinho ao abrir e depois de cada mudança.")

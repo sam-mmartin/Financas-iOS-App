@@ -116,7 +116,11 @@ final class SincronizacaoDaNuvem {
                         throw Erro.formularioAberto
                     }
                     
-                    try copias.guardar(local)
+                    // Um aparelho novo não tem o que guardar.
+                    if !local.vazia {
+                        try copias.guardar(local)
+                    }
+                    
                     try copia.aplicar(em: contexto)
                     // O desfazer guardado pode falar de um item que mudou ou saiu agora.
                     contexto.undoManager?.removeAllActions()
@@ -124,7 +128,9 @@ final class SincronizacaoDaNuvem {
                 
                 // A base é o que está na nuvem, e não o resultado: se o envio falhar, o
                 // que só existe aqui continua sendo novidade na próxima vez.
-                try base.gravar(daNuvem)
+                if daBase?.mesmosDados(que: daNuvem) != true {
+                    try base.gravar(daNuvem)
+                }
             }
             
             let mudancas = Backup.Diferenca(de: inicio ?? local, para: copia).texto
@@ -155,6 +161,45 @@ final class SincronizacaoDaNuvem {
         } catch {
             throw Erro.dadosInvalidos(error.localizedDescription)
         }
+    }
+    
+    // MARK: - Cópias de segurança
+    
+    func copiasGuardadas() -> [CopiasDeSeguranca.Copia] {
+        copias.comData()
+    }
+    
+    /// Deixa o banco como estava na cópia. A base não muda, então a próxima
+    /// sincronização vê isto como uma edição, e leva ao outro aparelho.
+    /// - Returns: o que mudou, ou `nil` se já estava igual.
+    func restaurar(_ copia: CopiasDeSeguranca.Copia,
+                   em contexto: ModelContext,
+                   hoje: Date = .now,
+                   calendario: Calendar = .current) async throws -> String? {
+        await aguardar()
+        
+        // Daqui em diante não há `await`: nenhuma sincronização começa no meio.
+        guard podeGravar() else {
+            throw Erro.formularioAberto
+        }
+        
+        let antiga = try Backup.decodificar(Data(contentsOf: copia.arquivo))
+        let atual = try Backup(de: contexto)
+        
+        guard !antiga.mesmosDados(que: atual) else {
+            return nil
+        }
+        
+        // Para poder voltar atrás também da restauração.
+        try copias.guardar(atual)
+        let diferenca = try antiga.aplicar(em: contexto)
+        contexto.undoManager?.removeAllActions()
+        
+        // Uma cópia de antes da virada do mês não tem os recorrentes do mês novo. A
+        // junção guarda o mês gerado mais recente, então ninguém os criaria depois.
+        try GeracaoRecorrente.gerarPendentes(em: contexto, hoje: hoje, calendario: calendario)
+        
+        return diferenca.texto
     }
     
     // MARK: - Código
@@ -248,13 +293,13 @@ nonisolated extension SincronizacaoDaNuvem.Erro: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .semCodigo:
-            "Falta o código de sincronização neste aparelho. Crie ou digite o código em Ajustes › Sincronização."
+            "Falta o código de sincronização neste aparelho. Crie ou digite o código na tela Sincronização."
         case .dadosInvalidos(let motivo):
             "Nada foi sincronizado, porque um item deste aparelho precisa de correção. \(motivo)"
         case .nuvemOcupada:
             "O outro aparelho está sincronizando agora. Tente de novo em instantes."
         case .formularioAberto:
-            "Há um formulário aberto. Feche-o e sincronize de novo."
+            "Há um formulário aberto. Feche-o e tente de novo."
         case .codigoInvalido:
             "O código está incompleto ou tem um erro de digitação."
         case .nuvemJaTemDados:

@@ -84,6 +84,18 @@ final class PainelDaSincronizacao {
         }
     }
     
+    /// Se há algo esperando para ir, ou indo agora.
+    var temPendencia: Bool {
+        espera != nil || ocupada
+    }
+    
+    /// Como `antecipar`, mas espera terminar. O Mac usa ao encerrar o app.
+    func concluir(_ contexto: ModelContext) async {
+        espera?.cancel()
+        espera = nil
+        await automatica(contexto)
+    }
+    
     func automatica(_ contexto: ModelContext) async {
         guard (try? await conta.conectada()) == true, (try? nuvem.codigo()) != nil else {
             return
@@ -158,6 +170,15 @@ final class PainelDaSincronizacao {
         try await nuvem.substituirNuvem(com: contexto)
         erro = nil
         await conferir()
+    }
+    
+    func copias() -> [CopiasDeSeguranca.Copia] {
+        nuvem.copiasGuardadas()
+    }
+    
+    /// A gravação avisa o app, que sincroniza em seguida como depois de qualquer mudança.
+    func restaurar(_ copia: CopiasDeSeguranca.Copia, em contexto: ModelContext) async throws -> String? {
+        try await nuvem.restaurar(copia, em: contexto)
     }
     
     func limparAvisos() {
