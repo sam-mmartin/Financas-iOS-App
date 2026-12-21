@@ -17,6 +17,12 @@ nonisolated struct Juncao: Equatable, Sendable {
         case mesmoCampo(String)
         /// Excluído num aparelho e editado no outro: o item ficou.
         case excluidoEEditado(String)
+        /// Criado com o mesmo nome nos dois aparelhos: virou um só.
+        case repetidoUnido(String)
+        /// Duas contas iguais, cada uma com um saldo inicial: ficou o da nuvem.
+        case saldosDiferentes(String)
+        /// A conta da transferência foi excluída no outro aparelho.
+        case transferenciaSemConta(String)
     }
     
     let copia: Backup
@@ -32,7 +38,7 @@ nonisolated struct Juncao: Equatable, Sendable {
         
         var conflitos: [Conflito] = []
         
-        copia = Backup(
+        let juntada = Backup(
             geradaEm: agora,
             categorias: Self.juntar(base?.categorias, local.categorias, nuvem.categorias, &conflitos),
             contas: Self.juntar(base?.contas, local.contas, nuvem.contas, &conflitos),
@@ -42,7 +48,11 @@ nonisolated struct Juncao: Equatable, Sendable {
             transferencias: Self.juntar(base?.transferencias, local.transferencias, nuvem.transferencias, &conflitos))
             .normalizada()
         
-        self.conflitos = conflitos
+        let limpa = juntada.semRepetidosNemOrfaos(
+            preferindo: Set(nuvem.categorias.map(\.id) + nuvem.contas.map(\.id)))
+        
+        copia = limpa.copia.normalizada()
+        self.conflitos = conflitos + limpa.avisos
     }
     
     private static func juntar<Registro: RegistroJuntavel>(_ base: [Registro]?,
@@ -98,6 +108,12 @@ nonisolated extension Juncao.Conflito {
             "A \(item) mudou nos dois aparelhos. Ficou o valor deste."
         case .excluidoEEditado(let item):
             "A \(item) foi excluída num aparelho e editada no outro. Ela foi mantida."
+        case .repetidoUnido(let item):
+            "A \(item) existia nos dois aparelhos e virou uma só."
+        case .saldosDiferentes(let item):
+            "A \(item) tinha saldos iniciais diferentes nos aparelhos. Confira o saldo dela."
+        case .transferenciaSemConta(let item):
+            "A \(item) foi removida, porque uma das contas dela não existe mais."
         }
     }
 }

@@ -14,6 +14,7 @@ enum Notificador {
     private static let prefixo = "despesa-"
     
     static func pedirPermissao() async {
+        #if os(iOS)
         let central = UNUserNotificationCenter.current()
         
         guard await central.notificationSettings()
@@ -26,6 +27,7 @@ enum Notificador {
         } catch {
             Logger.avisos.error("Pedido de permissão falhou: \(error, privacy: .public)")
         }
+        #endif
     }
     
     static func permissaoNegada() async -> Bool {

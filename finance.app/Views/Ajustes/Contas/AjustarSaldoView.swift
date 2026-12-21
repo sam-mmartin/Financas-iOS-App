@@ -66,6 +66,7 @@ struct AjustarSaldoView: View {
                 }
             }
             .navigationTitle("Ajustar saldo")
+            .impedeSincronizar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

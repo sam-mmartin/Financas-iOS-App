@@ -5,7 +5,11 @@
 //  Created by Samuel on 07/11/26.
 //
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 @MainActor
 enum SimboloSF {
@@ -16,10 +20,18 @@ enum SimboloSF {
             return sabido
         }
         
-        let existe = !nome.isEmpty && UIImage(systemName: nome) != nil
+        let existe = !nome.isEmpty && temNoSistema(nome)
         conhecidos[nome] = existe
         
         return existe
+    }
+    
+    private static func temNoSistema(_ nome: String) -> Bool {
+        #if os(iOS)
+        return UIImage(systemName: nome) != nil
+        #else
+        return NSImage(systemSymbolName: nome, accessibilityDescription: nil) != nil
+        #endif
     }
 }
 

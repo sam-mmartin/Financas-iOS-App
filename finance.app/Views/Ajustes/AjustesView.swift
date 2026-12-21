@@ -34,6 +34,13 @@ struct AjustesView: View {
             }
             
             NavigationLink {
+                SincronizacaoView()
+            } label: {
+                Label("Sincronização", systemImage: "arrow.trianglehead.2.clockwise.rotate.90.icloud")
+            }
+            .badge(PainelDaSincronizacao.doApp.erro == nil ? 0 : 1)
+            
+            NavigationLink {
                 DadosView()
             } label: {
                 Label("Dados", systemImage: "externaldrive")

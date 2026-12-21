@@ -59,9 +59,14 @@ enum Banco {
     }
     
     static var configuracaoDoApp: ModelConfiguration {
-        ModelConfiguration(allowsSave: !ehExtensao,
-                           groupContainer: .identifier(grupo),
-                           cloudKitDatabase: .none)
+        #if os(iOS)
+        return ModelConfiguration(allowsSave: !ehExtensao,
+                                  groupContainer: .identifier(grupo),
+                                  cloudKitDatabase: .none)
+        #else
+        return ModelConfiguration(groupContainer: .none,
+                                  cloudKitDatabase: .none)
+        #endif
     }
     
     @MainActor

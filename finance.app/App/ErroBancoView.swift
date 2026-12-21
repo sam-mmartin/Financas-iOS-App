@@ -85,6 +85,9 @@ struct ErroBancoView: View {
     
     private func recomecar() {
         do {
+            // A base antes do banco: com um banco novo e a base antiga, a sincronização
+            // entenderia que tudo foi excluído, e apagaria também a nuvem.
+            try BaseDaSincronizacao.doApp.apagar()
             try Banco.apagarArquivos()
             aoRecomecar()
         } catch {

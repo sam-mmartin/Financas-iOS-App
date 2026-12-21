@@ -31,10 +31,18 @@ struct BotaoAbrirAjustes: View {
         self.titulo = titulo
     }
     
+    private var endereco: URL? {
+        #if os(iOS)
+        return URL(string: UIApplication.openSettingsURLString)
+        #else
+        return URL(string: "x-apple.systempreferences:")
+        #endif
+    }
+    
     var body: some View {
         Button(titulo) {
-            if let url = URL(string: UIApplication.openSettingsURLString) {
-                openURL(url)
+            if let endereco {
+                openURL(endereco)
             }
         }
     }

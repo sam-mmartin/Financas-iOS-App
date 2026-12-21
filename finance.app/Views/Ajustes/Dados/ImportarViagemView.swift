@@ -41,6 +41,7 @@ struct ImportarViagemView: View {
                 }
             }
             .navigationTitle("Despesas de viagem")
+            .impedeSincronizar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

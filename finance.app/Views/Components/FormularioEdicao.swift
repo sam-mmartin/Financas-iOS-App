@@ -26,6 +26,7 @@ private struct ModificadorFormularioEdicao: ViewModifier {
                         .disabled(!podeSalvar)
                 }
             }
+            .impedeSincronizar()
     }
 }
 

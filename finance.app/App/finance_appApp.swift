@@ -8,6 +8,7 @@ import SwiftUI
 import SwiftData
 import ContratoViagemFinancas
 
+#if os(iOS)
 @main
 struct finance_appApp: App {
     @State private var abertura = Banco.abertura
@@ -48,3 +49,4 @@ struct finance_appApp: App {
         Self.ligarDesfazer(abertura)
     }
 }
+#endif

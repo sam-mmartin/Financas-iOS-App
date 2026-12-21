@@ -7,6 +7,14 @@
 import SwiftUI
 import MapKit
 
+#if os(iOS)
+import UIKit
+private typealias ImagemDoSistema = UIImage
+#else
+import AppKit
+private typealias ImagemDoSistema = NSImage
+#endif
+
 struct MapaEstaticoView: View {
     let latitude: Double
     let longitude: Double
@@ -15,7 +23,7 @@ struct MapaEstaticoView: View {
     
     @Environment(\.colorScheme) private var esquema
     @Environment(\.displayScale) private var escala
-    @State private var imagem: UIImage?
+    @State private var imagem: ImagemDoSistema?
     
     private struct Chave: Hashable {
         let latitude: Double
@@ -28,7 +36,7 @@ struct MapaEstaticoView: View {
         GeometryReader { geometria in
             ZStack {
                 if let imagem {
-                    Image(uiImage: imagem)
+                    Self.desenhar(imagem)
                         .resizable()
                         .scaledToFit()
                 } else {
@@ -55,6 +63,14 @@ struct MapaEstaticoView: View {
         .accessibilityHidden(true)
     }
     
+    private static func desenhar(_ imagem: ImagemDoSistema) -> Image {
+        #if os(iOS)
+        return Image(uiImage: imagem)
+        #else
+        return Image(nsImage: imagem)
+        #endif
+    }
+    
     private func gerar(largura: CGFloat) async {
         guard largura > 0 else {
             return
@@ -68,12 +84,17 @@ struct MapaEstaticoView: View {
         opcoes.size = CGSize(width: largura, height: altura)
         
         let escuro = esquema == .dark
+        
+        #if os(iOS)
         let escala = escala
         
         opcoes.traitCollection = UITraitCollection { tracos in
             tracos.userInterfaceStyle = escuro ? .dark : .light
             tracos.displayScale = escala
         }
+        #else
+        opcoes.appearance = NSAppearance(named: escuro ? .darkAqua : .aqua)
+        #endif
         
         let foto = try? await MKMapSnapshotter(options: opcoes).start()
         

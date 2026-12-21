@@ -14,6 +14,7 @@ struct ArquivoRecebido: Identifiable {
     let url: URL
 }
 
+#if os(iOS)
 struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var fase
@@ -52,6 +53,10 @@ struct ContentView: View {
             }
         }
         .onChange(of: fase, initial: true) { _, nova in
+            if nova == .background {
+                PainelDaSincronizacao.doApp.antecipar(context)
+            }
+            
             guard nova == .active else {
                 return
             }
@@ -79,9 +84,12 @@ struct ContentView: View {
             }
             
             Sincronizador.compartilhado.agendar(contexto: context)
+            // Depois da geração: os lançamentos do mês novo já vão juntos.
+            PainelDaSincronizacao.doApp.agendar(context, espera: .zero)
         }
         .aoGravarOBanco {
             Sincronizador.compartilhado.agendar(contexto: context)
+            PainelDaSincronizacao.doApp.agendar(context)
         }
         .onOpenURL { url in
             guard url.isFileURL,
@@ -105,3 +113,4 @@ struct ContentView: View {
         }
     }
 }
+#endif

@@ -31,6 +31,8 @@ import Testing
         // A categoria fixa evita que um lado fique vazio, que é um caso à parte.
         Backup(geradaEm: dia(2026, 12, 1),
                categorias: [.init(id: banco, nome: "Mercado", icone: "cart")],
+               contas: [.init(id: banco, nome: "Banco", tipo: "corrente", saldoInicial: ValorSalvo(0)),
+                        .init(id: poupanca, nome: "Poupança", tipo: "poupanca", saldoInicial: ValorSalvo(0))],
                recorrencias: recorrencias,
                despesas: despesas)
     }
